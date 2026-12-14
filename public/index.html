@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THU HUẾ | Quản lý tài chính cá nhân</title>
+<style>
+:root{--pink:#e879a7;--pink2:#f7c6d9;--ink:#57394a;--muted:#9b7d8b;--bg:#fff7fa;--card:#fff;--line:#f3dce6;--green:#258a68;--red:#d45c79}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff7fa,#fdebf2);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 18px 18px;text-align:center}header .brand{font-family:Georgia,serif;font-size:34px;letter-spacing:4px;color:#c65386}header p{margin:5px 0;color:var(--muted)}
+.wrap{max-width:1050px;margin:auto;padding:0 16px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 8px 28px #b85a7d12;margin:14px 0}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffafd;color:var(--ink);font:inherit;margin:5px 0 12px}
+button{border:0;border-radius:12px;padding:11px 16px;background:var(--pink);color:white;font-weight:650;cursor:pointer}button.secondary{background:#fbe5ee;color:#a74c75}button.danger{background:#fff0f3;color:#b54e69}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fff8fb;border:1px solid var(--line);border-radius:16px;padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{background:#fbe5ee;color:#a74c75}.tabs button.active{background:var(--pink);color:white}
+.item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.item:last-child{border:0}.amount{font-weight:700;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--red)}
+.notice{background:#fff6fa;border:1px solid var(--line);border-radius:14px;padding:13px;white-space:pre-wrap;min-height:54px}
+#auth{max-width:440px;margin:0 auto}.pill{display:inline-block;background:#fce5ef;color:#a74c75;border-radius:30px;padding:4px 10px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}header .brand{font-size:29px}.stat strong{font-size:17px}}
+</style></head><body>
+<header><div class="brand">THU HUẾ</div><p>Quản lý tài chính nhẹ nhàng, rõ ràng mỗi ngày ♡</p><span class="pill">Tất cả số tiền tính bằng VNĐ</span></header>
+<main class="wrap">
+<section id="auth" class="card">
+ <div class="tabs"><button id="loginTab" class="active" type="button">Đăng nhập</button><button id="registerTab" type="button">Tạo tài khoản</button></div>
+ <h2 id="authTitle">Chào mừng trở lại</h2>
+ <div id="nameField" class="hidden"><label>Tên hiển thị</label><input id="name" placeholder="Tên của bạn"></div>
+ <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="ban@email.com">
+ <label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Ít nhất 8 ký tự">
+ <button id="authSubmit" style="width:100%">Đăng nhập</button><p id="authMsg" class="muted"></p>
+ <p class="muted">Mỗi tài khoản chỉ xem được dữ liệu tài chính của chính mình.</p>
+</section>
+<section id="app" class="hidden">
+ <div class="row"><div><h2>Xin chào, <span id="hello"></span> 🌷</h2><div class="muted">Ghi chép đều đặn để hiểu dòng tiền của bạn.</div></div><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+ <div class="grid">
+  <div class="stat"><small>Tổng thu</small><strong id="incomeTotal">0 ₫</strong></div>
+  <div class="stat"><small>Tổng chi</small><strong id="expenseTotal">0 ₫</strong></div>
+  <div class="stat"><small>Còn lại</small><strong id="balance">0 ₫</strong></div>
+  <div class="stat"><small>Nợ còn phải trả</small><strong id="debtTotal">0 ₫</strong></div>
+ </div>
+ <div class="card"><h2>＋ Thêm khoản mới</h2>
+  <div class="two">
+   <div><label>Loại khoản</label><select id="kind"><option value="income">Thu nhập</option><option value="expense">Chi tiêu</option><option value="debt">Khoản nợ</option><option value="bill">Hóa đơn cần trả</option></select></div>
+   <div><label>Số tiền (VNĐ)</label><input id="amount" type="number" min="1" step="1" placeholder="Ví dụ: 150000"></div>
+   <div><label>Tên khoản</label><input id="title" placeholder="Ví dụ: Lương tháng, tiền ăn..."></div>
+   <div><label>Danh mục</label><select id="category"><option>Ăn uống</option><option>Nhà ở / Ký túc xá</option><option>Đi lại</option><option>Học tập</option><option>Mua sắm</option><option>Y tế</option><option>Giải trí</option><option>Lương</option><option>Thưởng</option><option>Khác</option></select></div>
+   <div><label>Ngày ghi nhận</label><input id="itemDate" type="date"></div>
+   <div><label>Hạn thanh toán (nếu có)</label><input id="dueDate" type="date"></div>
+  </div>
+  <label>Ghi chú</label><input id="note" placeholder="Không bắt buộc">
+  <button id="addItem">Lưu khoản này</button><span id="addMsg" class="muted"></span>
+ </div>
+ <div class="two">
+  <div class="card"><h2>📒 Lịch sử thu chi</h2><div id="items"><p class="muted">Chưa có khoản nào.</p></div></div>
+  <div class="card"><h2>✧ Trợ lý AI tài chính</h2><p class="muted">Hỏi về thu nhập, ăn uống, khoản nợ hoặc cách cân đối chi tiêu.</p>
+   <textarea id="question" rows="3" placeholder="Ví dụ: Tôi nên giảm khoản chi nào trong tháng này?"></textarea>
+   <button id="ask">Phân tích tài chính</button><div id="answer" class="notice" style="margin-top:12px">AI sẽ phân tích dữ liệu riêng của tài khoản này.</div>
+  </div>
+ </div>
+</section>
+<footer>THU HUẾ · Riêng tư từng tài khoản · Đơn vị tiền: Việt Nam Đồng (VNĐ)</footer>
+</main>
+<script>
+let mode="login", items=[];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("vi-VN",{style:"currency",currency:"VND",maximumFractionDigits:0}).format(Number(n)||0);
+function setMode(m){mode=m;$("loginTab").classList.toggle("active",m==="login");$("registerTab").classList.toggle("active",m==="register");$("nameField").classList.toggle("hidden",m!=="register");$("authTitle").textContent=m==="login"?"Chào mừng trở lại":"Tạo tài khoản mới";$("authSubmit").textContent=m==="login"?"Đăng nhập":"Đăng ký";}
+$("loginTab").onclick=()=>setMode("login");$("registerTab").onclick=()=>setMode("register");
+async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||"Có lỗi xảy ra");return d;}
+async function refresh(){const d=await api("/api/items");items=d.items;render();}
+function render(){
+ const income=items.filter(x=>x.kind==="income").reduce((a,x)=>a+Number(x.amount),0);
+ const expense=items.filter(x=>x.kind==="expense").reduce((a,x)=>a+Number(x.amount),0);
+ const debt=items.filter(x=>x.kind==="debt"||x.kind==="bill").reduce((a,x)=>a+Math.max(0,Number(x.amount)-Number(x.paid||0)),0);
+ $("incomeTotal").textContent=money(income);$("expenseTotal").textContent=money(expense);$("balance").textContent=money(income-expense);$("debtTotal").textContent=money(debt);
+ $("items").innerHTML=items.length?items.map(x=>`<div class="item"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.category||x.kind)} · ${String(x.item_date||"").slice(0,10)} ${x.due_date?"· Hạn "+String(x.due_date).slice(0,10):""}</div></div><div style="text-align:right"><div class="amount ${x.kind==="income"?"income":x.kind==="expense"?"expense":""}">${x.kind==="income"?"+":x.kind==="expense"?"−":""}${money(x.amount)}</div><button class="danger" data-del="${x.id}" style="padding:5px 9px;margin-top:5px">Xóa</button></div></div>`).join(""):"<p class='muted'>Chưa có khoản nào.</p>";
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Xóa khoản này?")){await api("/api/items/"+b.dataset.del,{method:"DELETE"});await refresh();}});
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("authSubmit").onclick=async()=>{try{$("authMsg").textContent="Đang xử lý...";const body={email:$("email").value,password:$("password").value};if(mode==="register"){body.name=$("name").value;}const d=await api("/api/"+(mode==="login"?"login":"register"),{method:"POST",body:JSON.stringify(body)});showApp(d.user);}catch(e){$("authMsg").textContent=e.message;}};
+function showApp(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("hello").textContent=user.name;refresh().catch(e=>alert(e.message));}
+$("logout").onclick=async()=>{await api("/api/logout",{method:"POST"});$("app").classList.add("hidden");$("auth").classList.remove("hidden");};
+$("addItem").onclick=async()=>{try{const body={kind:$("kind").value,title:$("title").value,category:$("category").value,amount:$("amount").value,item_date:$("itemDate").value||null,due_date:$("dueDate").value||null,note:$("note").value};await api("/api/items",{method:"POST",body:JSON.stringify(body)});$("addMsg").textContent="Đã lưu!";$("title").value="";$("amount").value="";$("note").value="";await refresh();}catch(e){$("addMsg").textContent=e.message;}};
+$("ask").onclick=async()=>{try{$("answer").textContent="AI đang phân tích...";const d=await api("/api/advice",{method:"POST",body:JSON.stringify({question:$("question").value})});$("answer").textContent=d.answer;}catch(e){$("answer").textContent=e.message;}};
+$("itemDate").value=new Date().toISOString().slice(0,10);
+api("/api/me").then(d=>{if(d.user)showApp(d.user);}).catch(()=>{});
+</script></body></html>

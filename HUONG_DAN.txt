@@ -1,0 +1,33 @@
+THU HUẾ - WEBSITE QUẢN LÝ TÀI CHÍNH (VNĐ)
+
+TÍNH NĂNG
+- Đăng ký và đăng nhập tài khoản riêng.
+- Mỗi tài khoản chỉ xem/sửa/xóa dữ liệu của chính mình. Miu và chị dùng hai tài khoản riêng.
+- Đăng ký công khai: ai cũng có thể tạo tài khoản.
+- Ghi thu nhập, chi tiêu, khoản nợ, hóa đơn.
+- Tất cả số tiền dùng Việt Nam Đồng (VNĐ), hiển thị theo định dạng Việt Nam.
+- Có trợ lý AI phân tích dữ liệu của tài khoản đang đăng nhập (khi chủ website cấu hình API key).
+- AI có thể ước tính dòng tiền 7/30 ngày tới dựa trên khoản thu/chi đã nhập và lịch sử; dự báo chỉ là ước tính, không phải cam kết.
+
+CHẠY THỬ TRÊN MÁY
+1. Cài Node.js LTS.
+2. Tạo PostgreSQL database (ví dụ trên Neon hoặc Supabase).
+3. Sao chép .env.example thành .env.
+4. Điền DATABASE_URL, SESSION_SECRET dài ngẫu nhiên, OPENAI_API_KEY (nếu bật AI).
+5. Mở terminal trong thư mục dự án:
+   npm install
+   npm start
+6. Truy cập http://localhost:3000
+
+ĐƯA WEBSITE LÊN INTERNET
+- Cần deploy server Node.js lên dịch vụ hosting hỗ trợ Node (ví dụ Render/Railway).
+- Cần PostgreSQL managed database (ví dụ Neon/Supabase).
+- Thiết lập biến môi trường trên hosting: DATABASE_URL, SESSION_SECRET, NODE_ENV=production, OPENAI_API_KEY (nếu dùng AI), OPENAI_MODEL.
+- Build/start command: npm install / npm start.
+- Cấu hình HTTPS, domain nếu có.
+- Không tải file .env lên GitHub. Không gửi API key cho người khác.
+- Chưa có URL công khai trong gói này: URL chỉ có sau khi miu tạo tài khoản hosting và deploy.
+- Trước khi mở đăng ký công khai, nên bổ sung xác minh email, quy trình quên mật khẩu, điều khoản và chính sách quyền riêng tư, sao lưu dữ liệu và giám sát chi phí API.
+
+LƯU Ý
+Đây là bộ mã nguồn khởi đầu để triển khai, không phải website đã được xuất bản. Không nhập dữ liệu tài chính thật cho đến khi deploy HTTPS, cấu hình database và kiểm tra bảo mật kỹ.
