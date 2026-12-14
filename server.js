@@ -89,36 +89,87 @@ app.post("/api/login", authLimiter, async (req, res) => {
   }
 });
 
-app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 
-app.get("/api/items", requireAuth, async (req, res) => {
-  const r = await pool.query(
-    "SELECT id,kind,title,category,amount,paid,due_date,item_date,note FROM finance_items WHERE user_id=$1 ORDER BY item_date DESC,id DESC",
-    [req.session.userId]
-  );
-  res.json({ items: r.rows });
-});
+app.post("/api/advice", requireAuth, aiLimiter, async (req, res) => {
+  try {
+    if (!process.env.GROQ_API_KEY) {
+      return res.status(503).json({
+        error: "Chủ website chưa cấu hình Groq API Key."
+      });
+    }
 
-app.post("/api/items", requireAuth, async (req, res) => {
-  const { kind, title, category = "", amount, paid = 0, due_date = null, item_date = null, note = "" } = req.body || {};
-  const kinds = ["income", "expense", "debt", "bill", "budget"];
-  const n = Number(amount);
-  if (!kinds.includes(kind) || !title?.trim() || !Number.isFinite(n) || n <= 0) {
-    return res.status(400).json({ error: "Vui lòng nhập loại khoản, tên và số tiền hợp lệ." });
+    const question = String(req.body?.question || "").slice(0, 2000);
+
+    const r = await pool.query(
+      `SELECT kind,title,category,amount,paid,due_date,item_date,note
+       FROM finance_items
+       WHERE user_id=$1
+       ORDER BY item_date DESC
+       LIMIT 500`,
+      [req.session.userId]
+    );
+
+    const prompt = `Bạn là trợ lý quản lý tài chính cá nhân Việt Nam.
+Đơn vị tiền tệ duy nhất là VND.
+Chỉ phân tích dữ liệu của tài khoản đang đăng nhập, không bịa số.
+Phân tích thu nhập, chi tiêu, ăn uống, nợ và hóa đơn.
+Cảnh báo vượt ngân sách và ngày đến hạn thanh toán.
+Dự báo dòng tiền 7 ngày và 30 ngày nếu đủ dữ liệu.
+Phân biệt khoản đã xác nhận và khoản chỉ là ước tính.
+Nêu rõ giả định, nguy cơ thiếu tiền và 3 hành động thiết thực.
+Nếu thiếu dữ liệu, hãy nói rõ cần nhập thêm gì.
+Trả lời bằng tiếng Việt, dễ hiểu.
+
+DỮ LIỆU TÀI CHÍNH:
+${JSON.stringify(r.rows)}
+
+CÂU HỎI:
+${question}`;
+
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+          messages: [
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          max_completion_tokens: 3000
+        })
+      }
+    );
+
+    const payload = await response.json();
+
+    if (!response.ok) {
+      console.error("Groq API error:", payload);
+      return res.status(502).json({
+        error: payload?.error?.message || "Groq AI đang gặp lỗi."
+      });
+    }
+
+    const answer = payload.choices?.[0]?.message?.content;
+
+    res.json({
+      answer: answer || "AI chưa trả lời được."
+    });
+
+  } catch (e) {
+    console.error("Groq error:", e);
+    res.status(500).json({
+      error: "Không gọi được Groq AI."
+    });
   }
-  const r = await pool.query(
-    `INSERT INTO finance_items(user_id,kind,title,category,amount,paid,due_date,item_date,note)
-     VALUES($1,$2,$3,$4,$5,$6,$7,COALESCE($8,CURRENT_DATE),$9)
-     RETURNING id,kind,title,category,amount,paid,due_date,item_date,note`,
-    [req.session.userId, kind, title.trim(), category, n, Number(paid) || 0, due_date, item_date, note]
-  );
-  res.json({ item: r.rows[0] });
 });
 
-app.delete("/api/items/:id", requireAuth, async (req, res) => {
-  await pool.query("DELETE FROM finance_items WHERE id=$1 AND user_id=$2", [req.params.id, req.session.userId]);
-  res.json({ ok: true });
-});
 
 app.post("/api/advice", requireAuth, aiLimiter, async (req, res) => {
   try {
